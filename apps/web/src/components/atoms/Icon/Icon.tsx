@@ -12,6 +12,9 @@ const paths = {
       d="M9 2a2 2 0 0 0-2 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2a2 2 0 0 0-2-2H9Zm0 2h6v2H9V4ZM7 10h10v2H7v-2Zm0 4h10v2H7v-2Z"
     />
   ),
+  login: (
+    <path d="M14 4h5v16h-5M4 12h11m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+  ),
 } as const
 
 export type IconName = keyof typeof paths

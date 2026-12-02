@@ -23,6 +23,7 @@ pnpm dev:api          # api only
 pnpm build            # build all apps (web: tsc -b && vite build; api: nest build)
 pnpm lint             # oxlint in every app
 pnpm test:api         # api unit tests (vitest run)
+pnpm test:web         # web component + accessibility tests (vitest run)
 ```
 
 Any app script can be run through the filter aliases: `pnpm api <script>` / `pnpm web <script>`, e.g.
@@ -51,13 +52,47 @@ A component may only import from its own level or lower levels, never higher. On
 
 ### Styling
 
-Use Tailwind CSS utility classes for all styling (Tailwind v4 via the `@tailwindcss/vite` plugin). Don't add new `.css` files or CSS modules for component styles; the remaining Vite template CSS (`App.css`, `index.css`) should be replaced by Tailwind as components are migrated. Put shared design tokens (colors, fonts, spacing) in the Tailwind theme, not as hardcoded values repeated across components.
+Use Tailwind CSS utility classes for all styling (Tailwind v4 via the `@tailwindcss/vite` plugin). Don't add new `.css` files or CSS modules for component styles. The only stylesheet is `src/index.css`, which holds the Tailwind theme (`@theme`) and base `body` styles. The design source of truth is the CodeConnect Figma file.
+
+- **Colors:** never write hex/rgb values or arbitrary colors (`text-[#e1e1e1]`) in classes. `src/index.css` defines two layers:
+  - the **palette**, named after the Figma color styles: `grafite`, `cinza-escuro`, `cinza-medio`, `offwhite`, `verde-destaque`, `verde-petroleo`;
+  - **semantic tokens** that point at the palette with `var(...)`: `page`, `surface`, `foreground`, `muted`, `divider`, `decoration`, `primary`, `on-primary`, `field`, `on-field`, `field-placeholder`.
+
+  Components use only the semantic tokens (`bg-surface`, `text-foreground`, not `text-offwhite` or `text-white`). A new color goes into the palette first, then gets a semantic token. Express transparency with opacity modifiers (`hover:bg-primary/85`, `text-decoration/30`) instead of new hex values.
+- **Font sizes:** use Tailwind's default type scale (`text-xs` … `text-3xl`), never arbitrary sizes (`text-[15px]`). Map each Figma size to the nearest token: 12.5→`text-xs`, 15→`text-sm`, 18→`text-lg`, 22→`text-xl`, 31→`text-3xl`. When a size is exactly between two tokens, keep the one already used for that role.
+- Prefer the default spacing/size scale (`h-13`, `max-w-80`) over arbitrary values too; arbitrary values are a last resort for layout-only cases (e.g. `left-[7%]`).
+
+### Accessibility — WCAG 2.2 level AA
+
+Every page and component must meet WCAG 2.2 AA:
+
+- **Semantics:**
+  - Use native elements (`button`, `a`, `label`, `main`, `h1`…). Each page has exactly one `h1` inside a `main` landmark.
+  - Every input has a visible `<label>` (use `FormField`) and a valid `autoComplete` value.
+  - Decorative images/SVGs get `alt=""` or `aria-hidden="true"`.
+  - Don't put readable text inside elements whose children are presentational (e.g. `role="separator"`).
+- **Errors (3.3.1):** invalid fields get `aria-invalid` and point at their message with `aria-describedby`; the message is rendered with `role="alert"`.
+- **Page title (2.4.2):** each page sets its own tab title. React 19 hoists `<title>` into `<head>`, and `AuthTemplate` renders `<title>{title} | CODE CONNECT</title>`.
+- **Keyboard (2.1.1, 2.4.7):** every interactive element is reachable with Tab and shows a visible focus style (`focus-visible:outline-2 … outline-primary`).
+- **Contrast:**
+  - 4.5:1 for text (3:1 for ≥ 24px or ≥ 18.66px bold), 1.4.3;
+  - 3:1 for component boundaries, states and focus indicators, 1.4.11.
+  - Several theme pairs sit near the limit (e.g. `muted` on `surface` = 4.81:1), so check `src/test/contrast.test.ts` before changing a color.
+
+Automated checks live in `src/test/`:
+
+- `a11y.test.tsx` runs axe-core (WCAG A/AA tags, via `findA11yViolations` in `src/test/a11y.ts`) on every page, in its initial and error states, plus checks for title, landmarks, headings and keyboard reach;
+- `contrast.test.ts` applies the WCAG contrast formula to the theme tokens, because jsdom can't compute colors and axe skips `color-contrast` there.
+
+When adding a page, add it to the `pages` list in `a11y.test.tsx`. When a component uses a new foreground/background pairing, add it to `contrast.test.ts`.
+
+jsdom can't check target size (2.5.8), reflow/zoom (1.4.4, 1.4.10) or focus not obscured (2.4.11); verify those in the browser.
 
 ### Tests
 
 Every component must have a test file next to it (`Component.test.tsx`) covering its essential use: it renders with its required props, and its main interaction or variant works (e.g. a button calls `onClick`, a form field shows its error). Use Vitest + React Testing Library + `@testing-library/user-event`, querying by role/label/text rather than class names or test ids.
 
-> The web app has no test runner configured yet. Before adding the first component test, set up Vitest (`jsdom` environment) with React Testing Library and `@testing-library/jest-dom`, and add `test` scripts to `apps/web/package.json` and a `test:web` script at the root.
+Vitest runs in `jsdom` with `@testing-library/jest-dom` (`src/test/setup.ts`); run with `pnpm test:web`. Note that Vitest stubs `.css` imports (even `?raw`), so tests that need a stylesheet's text read it with `node:fs`.
 
 ## Backend (`apps/api`) — REST
 

@@ -1,5 +1,4 @@
-import { Icon } from '../../atoms/Icon'
-import { TextLink } from '../../atoms/TextLink'
+import { AuthSwitchPrompt } from '../../molecules/AuthSwitchPrompt'
 import { LoginForm } from '../../organisms/LoginForm'
 import type { LoginValues } from '../../organisms/LoginForm'
 import { SocialLogin } from '../../organisms/SocialLogin'
@@ -12,19 +11,19 @@ export function LoginPage() {
   function handleSocialLogin(_provider: SocialProvider) {}
 
   return (
-    <AuthTemplate bannerSrc="/banner-login.png" bannerAlt="Pessoa programando em frente a telas com código">
-      <h1 className="text-3xl font-semibold">Login</h1>
-      <p className="mt-8 mb-10 text-xl">Boas-vindas! Faça seu login.</p>
+    <AuthTemplate
+      bannerSrc="/banner-login.png"
+      bannerAlt="Pessoa programando em frente a telas com código"
+      title="Login"
+      subtitle="Boas-vindas! Faça seu login."
+    >
       <LoginForm onSubmit={handleLogin} />
       <div className="mt-6">
         <SocialLogin onSelect={handleSocialLogin} />
       </div>
-      <div className="mt-8 flex flex-col items-center gap-3 text-sm">
-        <p>Ainda não tem conta?</p>
-        <TextLink href="#" variant="primary">
-          Crie seu cadastro! <Icon name="clipboard" />
-        </TextLink>
-      </div>
+      <AuthSwitchPrompt text="Ainda não tem conta?" href="#/cadastro" icon="clipboard">
+        Crie seu cadastro!
+      </AuthSwitchPrompt>
     </AuthTemplate>
   )
 }

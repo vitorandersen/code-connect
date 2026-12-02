@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes } from 'react'
 type TextLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: 'muted' | 'primary' }
 
 const variants = {
-  muted: 'text-sm text-white underline',
+  muted: 'text-sm text-foreground underline',
   primary: 'text-lg text-primary hover:underline',
 }
 

@@ -9,7 +9,7 @@ export function Checkbox({ label, className = '', ...props }: CheckboxProps) {
       <span className="relative inline-flex size-6 shrink-0">
         <input
           type="checkbox"
-          className="peer size-6 cursor-pointer appearance-none rounded-sm border border-primary bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="peer size-6 cursor-pointer appearance-none rounded-sm border-2 border-muted bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           {...props}
         />
         <Icon
