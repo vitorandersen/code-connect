@@ -1,0 +1,1 @@
+export { AuthSwitchPrompt } from './AuthSwitchPrompt'

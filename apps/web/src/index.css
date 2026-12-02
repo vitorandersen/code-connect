@@ -3,18 +3,29 @@
 @theme {
   --font-sans: 'Prompt', system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  --color-page: #00080f;
-  --color-surface: #171d1f;
-  --color-decoration: #05141a;
-  --color-primary: #81fe88;
-  --color-primary-hover: #6ae872;
-  --color-on-primary: #0a2b10;
-  --color-field: #8a8a8a;
-  --color-muted: #a1a8a9;
-  --color-divider: #6b7274;
+  /* Project palette (Figma color styles) */
+  --color-grafite: #00090e;
+  --color-cinza-escuro: #171d1f;
+  --color-cinza-medio: #888888;
+  --color-offwhite: #e1e1e1;
+  --color-verde-destaque: #81fe88;
+  --color-verde-petroleo: #132e35;
+
+  /* Semantic tokens: components use these, never raw hex values */
+  --color-page: var(--color-grafite);
+  --color-surface: var(--color-cinza-escuro);
+  --color-foreground: var(--color-offwhite);
+  --color-muted: var(--color-cinza-medio);
+  --color-divider: var(--color-offwhite);
+  --color-decoration: var(--color-verde-petroleo);
+  --color-primary: var(--color-verde-destaque);
+  --color-on-primary: var(--color-verde-petroleo);
+  --color-field: var(--color-cinza-medio);
+  --color-on-field: var(--color-grafite);
+  --color-field-placeholder: var(--color-cinza-escuro);
 }
 
 body {
-  @apply bg-page font-sans text-white antialiased;
+  @apply bg-page font-sans text-foreground antialiased;
   margin: 0;
 }
