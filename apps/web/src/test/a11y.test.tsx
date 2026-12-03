@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { getCurrentUser } from '../api/auth'
+import { HomePage } from '../components/pages/HomePage'
 import { LoginPage } from '../components/pages/LoginPage'
 import { SignupPage } from '../components/pages/SignupPage'
 import html from '../../index.html?raw'
 import { findA11yViolations } from './a11y'
 
 // WCAG 2.2 AA checks that can run without a browser. Color contrast lives in contrast.test.ts.
+
+vi.mock('../api/auth')
 
 const pages = [
   { name: 'LoginPage', Page: LoginPage, submit: /login/i, title: /login/i },
@@ -73,6 +77,29 @@ describe.each(pages)('$name accessibility (WCAG 2.2 AA)', ({ Page, submit, title
     // Children of role="separator" are presentational, so its text is hidden from screen readers.
     const divider = screen.getByText('ou entre com outras contas')
     expect(divider.closest('[role="separator"]')).toBeNull()
+  })
+})
+
+describe('HomePage accessibility (WCAG 2.2 AA)', () => {
+  beforeEach(() => {
+    vi.mocked(getCurrentUser).mockResolvedValue({ id: '1', name: 'Ana', email: 'ana@exemplo.com', createdAt: '' })
+  })
+
+  it('sets a document title that names the page (2.4.2)', () => {
+    render(<HomePage />)
+    expect(document.title).toMatch(/início/i)
+  })
+
+  it('has one h1 inside a main landmark (1.3.1)', () => {
+    render(<HomePage />)
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('has no axe violations once the user is loaded', async () => {
+    const { container } = render(<HomePage />)
+    await screen.findByText('Olá, Ana!')
+    expect(await findA11yViolations(container)).toEqual([])
   })
 })
 

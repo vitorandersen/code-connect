@@ -9,7 +9,7 @@ pnpm workspace (`pnpm-workspace.yaml` → `apps/*`) with two independent apps th
 - `apps/web` — React 19 + Vite 8 + TypeScript SPA (package name `web`).
 - `apps/api` — NestJS 12 backend (package name `api`). It has its own `apps/api/CLAUDE.md` → `AGENTS.md` with NestJS-specific guidance (ESM-only rules, Vitest, first-party Nest packages, NestJS Observe telemetry); read it before working in the API.
 
-The API listens on `PORT`, default **3001** (`apps/api/src/main.ts`); Vite's dev server uses 5173. The web app does not call the API yet — no proxy is configured in `apps/web/vite.config.ts`.
+The API listens on `PORT`, default **3001** (`apps/api/src/main.ts`); Vite's dev server uses 5173 and proxies `/api/*` to the API (prefix stripped, see `apps/web/vite.config.ts`), so the API needs no CORS in dev. Swagger UI is at `http://localhost:3001/docs`, the OpenAPI JSON at `/docs-json`.
 
 ## Commands
 
@@ -49,6 +49,25 @@ Components live in `src/components/`, organized by atomic level:
 - `pages/` — templates filled with real data; the only level that fetches data or reads routing/global state.
 
 A component may only import from its own level or lower levels, never higher. One component per folder, e.g. `atoms/Button/Button.tsx` + `Button.test.tsx` + `index.ts`.
+
+### API client
+
+`src/api/` holds the HTTP layer (not a component level):
+
+- `http.ts`: an axios instance, `baseURL` = `VITE_API_URL` or `/api`. It sends the JWT as `Authorization: Bearer`, and on a 401 (except `POST /sessions`) it clears the token and goes to `#/login`.
+- `auth.ts`: one function per endpoint.
+- `tokenStorage.ts`: localStorage with "Lembrar-me", sessionStorage without.
+- `errors.ts`: `getErrorMessage` turns an error into a Portuguese message.
+
+Only `pages/` call it, and tests mock it with `vi.mock('…/api/auth')`.
+
+Request/response types come from the API's Swagger spec, not hand-written DTO copies:
+
+- `src/api/schema.d.ts` is generated and committed; `src/api/types.ts` aliases it.
+- After changing an API DTO, run `pnpm dev:api`, then `pnpm web api:types`.
+- That script runs openapi-typescript through `pnpm dlx` with TypeScript 5, because openapi-typescript needs the TS 5 compiler API.
+
+Routing is a hash switch in `App.tsx`: `#/login`, `#/cadastro`, and `#/` (home, needs a token).
 
 ### Styling
 
