@@ -36,6 +36,22 @@ pnpm api test:watch
 pnpm api format                           # prettier on src/ and test/
 ```
 
+## Database (`apps/api`)
+
+PostgreSQL runs in Docker (`compose.yaml` at the repo root, data in the named volume `postgres-data`, so it survives `docker compose down`; `down -v` erases it). The API reaches it with Drizzle ORM through `@nestjs/drizzle`; services inject the database with `@InjectDrizzle()` and the `Database` type from `src/database/database.ts`.
+
+```bash
+docker compose up -d       # start Postgres (localhost:5432, user/password/db: codeconnect)
+pnpm api db:migrate        # apply the SQL migrations in apps/api/drizzle/
+pnpm api db:generate       # after changing src/database/schema.ts: write a new migration, commit it
+pnpm api db:studio         # browse the data
+```
+
+- `DATABASE_URL` sets the connection; outside production it defaults to the Compose database (`src/database/database.config.ts`).
+- Columns are camelCase in TypeScript and snake_case in Postgres (`casing: 'snake_case'`).
+- Never edit an applied migration; generate a new one.
+- Tests don't need Docker: `createTestDatabase()` (`src/database/testing.ts`) gives each test an in-memory PGlite with the migrations applied. E2e tests swap it in with `.overrideProvider(getDrizzleToken())`.
+
 ## Frontend (`apps/web`)
 
 ### Atomic design

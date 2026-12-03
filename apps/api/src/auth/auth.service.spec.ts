@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { createTestDatabase } from '../database/testing.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -9,7 +10,7 @@ describe('AuthService', () => {
   let authService: AuthService;
 
   beforeEach(async () => {
-    usersService = new UsersService();
+    usersService = new UsersService(await createTestDatabase());
     authService = new AuthService(usersService, jwtService);
     await usersService.create({
       name: 'Ada',
@@ -29,7 +30,8 @@ describe('AuthService', () => {
       sub: string;
       email: string;
     }>(session.accessToken);
-    expect(payload.sub).toBe(usersService.findByEmail('ada@example.com')?.id);
+    const user = await usersService.findByEmail('ada@example.com');
+    expect(payload.sub).toBe(user?.id);
     expect(payload.email).toBe('ada@example.com');
   });
 

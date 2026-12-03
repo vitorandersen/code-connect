@@ -1,0 +1,26 @@
+# Local development database. Start it with `docker compose up -d`.
+# Data lives in the named volume `postgres-data`, so it survives
+# `docker compose down` and container recreation; `down -v` erases it.
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      # Development-only defaults; override them in the shell or a root .env.
+      POSTGRES_USER: ${POSTGRES_USER:-codeconnect}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codeconnect}
+      POSTGRES_DB: ${POSTGRES_DB:-codeconnect}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ keeps its data in /var/lib/postgresql/<major>/docker;
+      # mounting the parent directory is what the image recommends.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
