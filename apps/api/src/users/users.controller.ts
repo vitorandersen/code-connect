@@ -58,9 +58,9 @@ export class UsersController {
   @ApiOperation({ summary: 'Get the logged-in user' })
   @ApiOkResponse({ type: UserDto })
   @ApiUnauthorizedResponse({ description: 'Missing, invalid or expired token' })
-  me(@CurrentUser() { sub }: JwtPayload): UserDto {
-    const user = this.usersService.findById(sub);
-    // The token can outlive the user: the in-memory store empties on restart.
+  async me(@CurrentUser() { sub }: JwtPayload): Promise<UserDto> {
+    const user = await this.usersService.findById(sub);
+    // The token can outlive the user, e.g. if the account was removed.
     if (!user) {
       throw new UnauthorizedException();
     }

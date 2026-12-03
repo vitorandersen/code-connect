@@ -14,7 +14,7 @@ export class AuthService {
   ) {}
 
   async signIn(email: string, password: string): Promise<SessionDto> {
-    const user = this.usersService.findByEmail(email);
+    const user = await this.usersService.findByEmail(email);
     // Same message for unknown email and wrong password, so the response
     // doesn't reveal which emails are registered.
     if (!user || !(await verifyPassword(password, user.passwordHash))) {

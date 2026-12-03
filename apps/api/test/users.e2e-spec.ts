@@ -2,7 +2,9 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { getDrizzleToken } from '@nestjs/drizzle';
 import { AppModule } from './../src/app.module.js';
+import { createTestDatabase } from './../src/database/testing.js';
 import { setupSwagger } from './../src/swagger.js';
 
 describe('Users and sessions (e2e)', () => {
@@ -16,7 +18,11 @@ describe('Users and sessions (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      // An in-memory Postgres per test instead of the Compose database.
+      .overrideProvider(getDrizzleToken())
+      .useValue(await createTestDatabase())
+      .compile();
 
     app = moduleFixture.createNestApplication();
     setupSwagger(app);
