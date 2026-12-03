@@ -5,37 +5,50 @@ import { Checkbox } from '../../atoms/Checkbox'
 import { TextLink } from '../../atoms/TextLink'
 import { FormField } from '../../molecules/FormField'
 
-export type LoginValues = { identifier: string; password: string; remember: boolean }
+export type LoginValues = { email: string; password: string; remember: boolean }
 
-type LoginFormProps = { onSubmit: (values: LoginValues) => void }
+type LoginFormProps = {
+  onSubmit: (values: LoginValues) => void
+  /** Disables the form while the request is in flight. */
+  submitting?: boolean
+  /** Form-level error, e.g. rejected credentials. */
+  error?: string
+}
 
-export function LoginForm({ onSubmit }: LoginFormProps) {
-  const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({})
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function LoginForm({ onSubmit, submitting = false, error }: LoginFormProps) {
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const values: LoginValues = {
-      identifier: String(data.get('identifier') ?? '').trim(),
+      email: String(data.get('email') ?? '').trim(),
       password: String(data.get('password') ?? ''),
       remember: data.get('remember') === 'on',
     }
     const next = {
-      identifier: values.identifier ? undefined : 'Informe seu email ou usuário',
+      email: !values.email
+        ? 'Informe seu email'
+        : EMAIL_PATTERN.test(values.email)
+          ? undefined
+          : 'Informe um email válido',
       password: values.password ? undefined : 'Informe sua senha',
     }
     setErrors(next)
-    if (!next.identifier && !next.password) onSubmit(values)
+    if (!next.email && !next.password) onSubmit(values)
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-4">
       <FormField
-        label="Email ou usuário"
-        name="identifier"
-        placeholder="usuario123"
-        autoComplete="username"
-        error={errors.identifier}
+        label="Email"
+        name="email"
+        type="email"
+        placeholder="Digite seu email"
+        autoComplete="email"
+        error={errors.email}
       />
       <div className="flex flex-col gap-2">
         <FormField
@@ -51,8 +64,13 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
           <TextLink href="#">Esqueci a senha</TextLink>
         </div>
       </div>
-      <Button type="submit" iconRight="arrow-right" className="mt-2">
-        Login
+      {error && (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <Button type="submit" iconRight="arrow-right" className="mt-2" disabled={submitting}>
+        {submitting ? 'Entrando…' : 'Login'}
       </Button>
     </form>
   )

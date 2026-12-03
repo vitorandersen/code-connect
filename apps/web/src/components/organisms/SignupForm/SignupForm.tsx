@@ -6,9 +6,30 @@ import { FormField } from '../../molecules/FormField'
 
 export type SignupValues = { name: string; email: string; password: string; remember: boolean }
 
-type SignupFormProps = { onSubmit: (values: SignupValues) => void }
+type SignupFormProps = {
+  onSubmit: (values: SignupValues) => void
+  /** Disables the form while the request is in flight. */
+  submitting?: boolean
+  /** Form-level error, e.g. an email that is already registered. */
+  error?: string
+}
 
-export function SignupForm({ onSubmit }: SignupFormProps) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// Mirrors the API's CreateUserDto constraints, so most mistakes are caught before the request.
+function validate({ name, email, password }: SignupValues) {
+  return {
+    name: !name ? 'Informe seu nome' : name.length < 2 ? 'O nome deve ter pelo menos 2 caracteres' : undefined,
+    email: !email ? 'Informe seu email' : EMAIL_PATTERN.test(email) ? undefined : 'Informe um email válido',
+    password: !password
+      ? 'Crie uma senha'
+      : password.length < 8
+        ? 'A senha deve ter pelo menos 8 caracteres'
+        : undefined,
+  }
+}
+
+export function SignupForm({ onSubmit, submitting = false, error }: SignupFormProps) {
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({})
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -20,17 +41,13 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
       password: String(data.get('password') ?? ''),
       remember: data.get('remember') === 'on',
     }
-    const next = {
-      name: values.name ? undefined : 'Informe seu nome',
-      email: values.email ? undefined : 'Informe seu email',
-      password: values.password ? undefined : 'Crie uma senha',
-    }
+    const next = validate(values)
     setErrors(next)
     if (!next.name && !next.email && !next.password) onSubmit(values)
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-4">
       <FormField label="Nome" name="name" placeholder="Nome completo" autoComplete="name" error={errors.name} />
       <FormField
         label="Email"
@@ -51,8 +68,13 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
         />
         <Checkbox label="Lembrar-me" name="remember" defaultChecked />
       </div>
-      <Button type="submit" iconRight="arrow-right" className="mt-2">
-        Cadastrar
+      {error && (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <Button type="submit" iconRight="arrow-right" className="mt-2" disabled={submitting}>
+        {submitting ? 'Cadastrando…' : 'Cadastrar'}
       </Button>
     </form>
   )
