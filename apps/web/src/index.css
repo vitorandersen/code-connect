@@ -1,12 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
+  --font-mono: 'Roboto Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --font-sans: 'Prompt', system-ui, 'Segoe UI', Roboto, sans-serif;
 
   /* Project palette (Figma color styles) */
   --color-grafite: #00090e;
   --color-cinza-escuro: #171d1f;
   --color-cinza-medio: #888888;
+  --color-cinza-claro: #bcbcbc;
   --color-offwhite: #e1e1e1;
   --color-verde-destaque: #81fe88;
   --color-verde-petroleo: #132e35;
@@ -23,6 +25,11 @@
   --color-field: var(--color-cinza-medio);
   --color-on-field: var(--color-grafite);
   --color-field-placeholder: var(--color-cinza-escuro);
+  --color-subtle: var(--color-cinza-claro);
+  --color-frame: var(--color-cinza-medio);
+  --color-on-frame: var(--color-cinza-escuro);
+  --color-chip: var(--color-cinza-claro);
+  --color-on-chip: var(--color-cinza-escuro);
 }
 
 body {

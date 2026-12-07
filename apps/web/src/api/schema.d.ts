@@ -71,6 +71,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List posts, with optional full-text search
+         * @description Public. With a valid token, `likedByMe` reflects the logged-in user.
+         */
+        get: operations["PostsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a post with its code */
+        get: operations["PostsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Like a post (idempotent) */
+        put: operations["PostsController_like"];
+        post?: never;
+        /** Remove your like from a post (idempotent) */
+        delete: operations["PostsController_unlike"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the comments of a post, with their replies */
+        get: operations["PostsController_listComments"];
+        put?: never;
+        /** Comment on a post, or reply to a comment */
+        post: operations["PostsController_createComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a comment with its replies */
+        get: operations["CommentsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -124,6 +214,142 @@ export interface components {
              * @example 3600
              */
             expiresIn: number;
+        };
+        AuthorDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Júlio Andrade */
+            name: string;
+            /**
+             * @description Shown as @handle; the local part of the email
+             * @example julio
+             */
+            handle: string;
+        };
+        PostSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Formulários acessíveis em React */
+            title: string;
+            /** @description Short description of the post */
+            body: string;
+            /**
+             * @description Image URL; null when the post has none
+             * @example /thumbnails/1.png
+             */
+            thumbnailUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            author: components["schemas"]["AuthorDto"];
+            /**
+             * @description Number of likes
+             * @example 12
+             */
+            likes: number;
+            /**
+             * @description Number of comments and replies
+             * @example 3
+             */
+            comments: number;
+            /** @description Whether the logged-in user liked it; false when anonymous */
+            likedByMe: boolean;
+        };
+        PostPageDto: {
+            items: components["schemas"]["PostSummaryDto"][];
+            /**
+             * @description Posts matching the query
+             * @example 42
+             */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 12 */
+            limit: number;
+        };
+        PostDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Formulários acessíveis em React */
+            title: string;
+            /** @description Short description of the post */
+            body: string;
+            /**
+             * @description Image URL; null when the post has none
+             * @example /thumbnails/1.png
+             */
+            thumbnailUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            author: components["schemas"]["AuthorDto"];
+            /**
+             * @description Number of likes
+             * @example 12
+             */
+            likes: number;
+            /**
+             * @description Number of comments and replies
+             * @example 3
+             */
+            comments: number;
+            /** @description Whether the logged-in user liked it; false when anonymous */
+            likedByMe: boolean;
+            /** @example const sum = (a, b) => a + b */
+            code: string;
+        };
+        CommentReplyDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            postId: string;
+            /**
+             * Format: uuid
+             * @description The comment this replies to; null for a top-level comment
+             */
+            parentId: string | null;
+            /** @example Achei muito bom seu código, parabéns! */
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            author: components["schemas"]["AuthorDto"];
+        };
+        CommentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            postId: string;
+            /**
+             * Format: uuid
+             * @description The comment this replies to; null for a top-level comment
+             */
+            parentId: string | null;
+            /** @example Achei muito bom seu código, parabéns! */
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            author: components["schemas"]["AuthorDto"];
+            /** @description Empty for a reply */
+            replies: components["schemas"]["CommentReplyDto"][];
+        };
+        CommentPageDto: {
+            items: components["schemas"]["CommentDto"][];
+            /**
+             * @description Top-level comments of the post
+             * @example 3
+             */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 12 */
+            limit: number;
+        };
+        CreateCommentDto: {
+            /** @example Quanto tempo você levou para finalizar esse projeto? */
+            body: string;
+            /**
+             * Format: uuid
+             * @description Comment to reply to. A reply to a reply is attached to its top-level comment, so threads stay one level deep.
+             */
+            parentId?: string;
         };
     };
     responses: never;
@@ -246,6 +472,270 @@ export interface operations {
             };
             /** @description Invalid email or password */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Full-text search over title, description and code. Every word must match, as a prefix ("reac" finds "React"). */
+                q?: string;
+                /** @description -createdAt: newest first; -likes: most liked first */
+                sort?: "-createdAt" | "-likes";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostPageDto"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDto"];
+                };
+            };
+            /** @description The id is not a uuid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_like: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The post is liked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_unlike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The post is not liked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_listComments: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPageDto"];
+                };
+            };
+            /** @description Invalid id or query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_createComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description URL of the new comment */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentDto"];
+                };
+            };
+            /** @description Invalid request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post or parent comment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The parent comment belongs to another post */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentDto"];
+                };
+            };
+            /** @description The id is not a uuid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Comment not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

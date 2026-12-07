@@ -14,3 +14,8 @@ export function clearToken(): void {
   localStorage.removeItem(KEY)
   sessionStorage.removeItem(KEY)
 }
+
+/** Whether a token is stored; the API still decides whether it is valid. */
+export function isAuthenticated(): boolean {
+  return getToken() !== null
+}

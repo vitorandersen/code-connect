@@ -8,4 +8,9 @@ describe('Icon', () => {
     expect(svg).toBeInTheDocument()
     expect(svg).toHaveAttribute('aria-hidden', 'true')
   })
+
+  it.each(['code', 'share', 'chat', 'search', 'menu'] as const)('draws the %s icon', (name) => {
+    const { container } = render(<Icon name={name} />)
+    expect(container.querySelector('path')).toHaveAttribute('d')
+  })
 })

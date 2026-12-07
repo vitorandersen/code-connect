@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { getCurrentUser } from '../api/auth'
-import { HomePage } from '../components/pages/HomePage'
+import { getPost, listComments, listPosts } from '../api/posts'
+import { setToken } from '../api/tokenStorage'
+import type { Post } from '../api/types'
+import { FeedPage } from '../components/pages/FeedPage'
 import { LoginPage } from '../components/pages/LoginPage'
+import { PostPage } from '../components/pages/PostPage'
 import { SignupPage } from '../components/pages/SignupPage'
 import html from '../../index.html?raw'
 import { findA11yViolations } from './a11y'
@@ -10,6 +13,7 @@ import { findA11yViolations } from './a11y'
 // WCAG 2.2 AA checks that can run without a browser. Color contrast lives in contrast.test.ts.
 
 vi.mock('../api/auth')
+vi.mock('../api/posts')
 
 const pages = [
   { name: 'LoginPage', Page: LoginPage, submit: /login/i, title: /login/i },
@@ -80,26 +84,94 @@ describe.each(pages)('$name accessibility (WCAG 2.2 AA)', ({ Page, submit, title
   })
 })
 
-describe('HomePage accessibility (WCAG 2.2 AA)', () => {
+const post: Post = {
+  id: 'p1',
+  title: 'Formulários acessíveis',
+  body: 'Como ligar erros aos campos',
+  code: 'const a = 1',
+  thumbnailUrl: null,
+  createdAt: '2026-12-01T10:00:00.000Z',
+  author: { id: 'u1', name: 'Júlio Andrade', handle: 'julio' },
+  likes: 12,
+  comments: 2,
+  likedByMe: false,
+}
+
+const contentPages = [
+  { name: 'FeedPage', Page: () => <FeedPage />, title: /feed/i, ready: () => screen.findByRole('link', { name: post.title }) },
+  {
+    name: 'PostPage',
+    Page: () => <PostPage id="p1" />,
+    title: /formulários acessíveis/i,
+    ready: () => screen.findByRole('heading', { level: 1, name: post.title }),
+  },
+]
+
+describe.each(contentPages)('$name accessibility (WCAG 2.2 AA)', ({ Page, title, ready }) => {
   beforeEach(() => {
-    vi.mocked(getCurrentUser).mockResolvedValue({ id: '1', name: 'Ana', email: 'ana@exemplo.com', createdAt: '' })
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.mocked(listPosts).mockResolvedValue({ items: [post], total: 1, page: 1, limit: 12 })
+    vi.mocked(getPost).mockResolvedValue(post)
+    vi.mocked(listComments).mockResolvedValue({
+      items: [
+        {
+          id: 'c1',
+          postId: 'p1',
+          parentId: null,
+          body: 'Muito bom!',
+          createdAt: '',
+          author: { id: 'u2', name: 'Márcia', handle: 'marcia' },
+          replies: [
+            { id: 'c2', postId: 'p1', parentId: 'c1', body: 'Valeu!', createdAt: '', author: post.author },
+          ],
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 50,
+    })
   })
 
-  it('sets a document title that names the page (2.4.2)', () => {
-    render(<HomePage />)
-    expect(document.title).toMatch(/início/i)
+  it.each([
+    ['a visitor', false],
+    ['a logged-in user', true],
+  ])('has no axe violations for %s', async (_, loggedIn) => {
+    if (loggedIn) setToken('jwt', true)
+    const { container } = render(<Page />)
+    await ready()
+    expect(await findA11yViolations(container)).toEqual([])
   })
 
-  it('has one h1 inside a main landmark (1.3.1)', () => {
-    render(<HomePage />)
+  it('sets a document title that names the page (2.4.2)', async () => {
+    render(<Page />)
+    await ready()
+    expect(document.title).toMatch(title)
+  })
+
+  it('has one h1 inside a main landmark (1.3.1)', async () => {
+    render(<Page />)
+    await ready()
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('has no axe violations once the user is loaded', async () => {
-    const { container } = render(<HomePage />)
-    await screen.findByText('Olá, Ana!')
-    expect(await findA11yViolations(container)).toEqual([])
+  it('reaches every interactive control with the keyboard (2.1.1)', async () => {
+    setToken('jwt', true)
+    render(<Page />)
+    await ready()
+    const controls = [
+      ...screen.queryAllByRole('searchbox'),
+      ...screen.queryAllByRole('textbox'),
+      ...screen.getAllByRole('button'),
+      ...screen.getAllByRole('link'),
+    ]
+    const reached = new Set<Element>()
+    for (let i = 0; i < controls.length + 5; i++) {
+      await userEvent.tab()
+      if (document.activeElement) reached.add(document.activeElement)
+    }
+    for (const control of controls) expect(reached.has(control), control.outerHTML).toBe(true)
   })
 })
 
