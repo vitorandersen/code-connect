@@ -86,6 +86,23 @@ describe('FeedPage', () => {
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument()
   })
 
+  it('drops a "Carregar mais" answer that arrives after a new search', async () => {
+    let answerPage2: (page: PostPage) => void = () => {}
+    vi.mocked(listPosts)
+      .mockResolvedValueOnce(pageOf([post('1', 'Primeiro')], 2))
+      .mockReturnValueOnce(new Promise((resolve) => (answerPage2 = resolve)))
+      .mockResolvedValueOnce(pageOf([post('3', 'Resultado da busca')]))
+    render(<FeedPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Carregar mais' }))
+    await userEvent.type(screen.getByRole('searchbox'), 'react{Enter}')
+    await screen.findByRole('link', { name: 'Resultado da busca' })
+    answerPage2(pageOf([post('2', 'Segundo')], 2, 2))
+
+    expect(await screen.findByRole('link', { name: 'Resultado da busca' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Segundo' })).not.toBeInTheDocument()
+  })
+
   it('shows an alert when the feed cannot be loaded', async () => {
     vi.mocked(listPosts).mockRejectedValue(new AxiosError('offline'))
     render(<FeedPage />)

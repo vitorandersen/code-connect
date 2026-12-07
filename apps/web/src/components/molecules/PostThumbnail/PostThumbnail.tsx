@@ -28,7 +28,15 @@ export function PostThumbnail({ src, size = 'feed' }: PostThumbnailProps) {
       >
         {showImage ? (
           // The title next to it already says what the post is about.
-          <img src={src} alt="" onError={() => setFailedSrc(src)} className="absolute inset-0 size-full object-cover" />
+          <img
+            src={src}
+            alt=""
+            // The feed shows many cards; only load the images that scroll into view.
+            loading={size === 'feed' ? 'lazy' : 'eager'}
+            decoding="async"
+            onError={() => setFailedSrc(src)}
+            className="absolute inset-0 size-full object-cover"
+          />
         ) : (
           <ThumbnailPlaceholder />
         )}

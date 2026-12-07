@@ -21,7 +21,10 @@ export function PostCard({ post }: { post: PostSummary }) {
         <div className="mt-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 text-muted">
             <IconStat icon="code" count={post.likes} label="curtidas" />
-            <IconStat icon="share" label="Compartilhável" />
+            {/* Sharing happens on the post page; here the icon only mirrors the Figma. */}
+            <span aria-hidden="true">
+              <IconStat icon="share" label="Compartilhar" />
+            </span>
             <IconStat icon="chat" count={post.comments} label="comentários" />
           </div>
           <AuthorBadge author={post.author} />

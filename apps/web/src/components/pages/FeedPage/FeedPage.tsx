@@ -52,12 +52,23 @@ export function FeedPage() {
 
   async function loadMore() {
     if (!results) return
+    const { key: requested, page } = results
+    // Only applies to the search it was asked for: a new search may have started meanwhile.
+    const update = (change: (current: Results) => Results) =>
+      setResults((current) => (current?.key === requested ? change(current) : current))
+
     setLoadingMore(true)
     try {
-      const next = await listPosts({ q: q || undefined, sort, page: results.page + 1, limit: PAGE_SIZE })
-      setResults({ ...results, posts: [...results.posts, ...next.items], total: next.total, page: next.page })
+      const next = await listPosts({ q: q || undefined, sort, page: page + 1, limit: PAGE_SIZE })
+      update((current) => ({
+        ...current,
+        posts: [...current.posts, ...next.items],
+        total: next.total,
+        page: next.page,
+        error: undefined,
+      }))
     } catch (err) {
-      setResults({ ...results, error: getErrorMessage(err) })
+      update((current) => ({ ...current, error: getErrorMessage(err) }))
     } finally {
       setLoadingMore(false)
     }

@@ -79,6 +79,21 @@ describe('PostPage', () => {
     expect(screen.getByRole('button', { name: '12 curtidas. Curtir' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('ignores a second click while the like is being saved', async () => {
+    setToken('jwt', true)
+    let finishLike: () => void = () => {}
+    vi.mocked(likePost).mockReturnValueOnce(new Promise((resolve) => (finishLike = resolve)))
+    render(<PostPage id="p1" />)
+
+    await userEvent.click(await screen.findByRole('button', { name: '12 curtidas. Curtir' }))
+    await userEvent.click(screen.getByRole('button', { name: '13 curtidas. Curtir' }))
+    finishLike()
+
+    expect(likePost).toHaveBeenCalledTimes(1)
+    expect(unlikePost).not.toHaveBeenCalled()
+    expect(await screen.findByRole('button', { name: '13 curtidas. Curtir' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('rolls the like back when the API refuses it', async () => {
     setToken('jwt', true)
     vi.mocked(likePost).mockRejectedValueOnce(httpError(500))

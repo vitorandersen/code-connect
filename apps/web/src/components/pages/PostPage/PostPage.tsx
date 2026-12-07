@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { signOut } from '../../../api/auth'
 import { getErrorMessage } from '../../../api/errors'
 import { createComment, getPost, likePost, listComments, unlikePost } from '../../../api/posts'
@@ -19,6 +19,8 @@ export function PostPage({ id }: { id: string }) {
   const [comments, setComments] = useState<Comment[]>([])
   const [error, setError] = useState<string>()
   const [likeError, setLikeError] = useState<string>()
+  // One like request at a time: a PUT and a DELETE racing could leave the server out of step.
+  const liking = useRef(false)
 
   const loadComments = useCallback(async () => {
     const page = await listComments(id, { limit: COMMENTS_LIMIT })
@@ -42,7 +44,8 @@ export function PostPage({ id }: { id: string }) {
 
   // Optimistic: the like shows at once and is rolled back if the API refuses it.
   async function toggleLike() {
-    if (!post) return
+    if (!post || liking.current) return
+    liking.current = true
     const before = post
     const liked = !post.likedByMe
     setLikeError(undefined)
@@ -52,6 +55,8 @@ export function PostPage({ id }: { id: string }) {
     } catch (err) {
       setPost(before)
       setLikeError(getErrorMessage(err))
+    } finally {
+      liking.current = false
     }
   }
 

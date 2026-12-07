@@ -47,4 +47,14 @@ describe('PostDetail', () => {
     expect(await navigator.clipboard.readText()).toBe(window.location.href)
     expect(screen.getByRole('status')).toHaveTextContent('Link copiado!')
   })
+
+  it('says so when the link cannot be copied', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'))
+    render(<PostDetail post={post} isAuthenticated={false} onToggleLike={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Não foi possível copiar o link.')
+  })
 })

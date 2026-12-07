@@ -19,15 +19,16 @@ export function PostDetail({ post, isAuthenticated, onToggleLike }: PostDetailPr
 
   async function handleShare() {
     const url = window.location.href
+    if (navigator.share) {
+      // Closing the share sheet rejects too; there is nothing to report then.
+      await navigator.share({ title: post.title, url }).catch(() => undefined)
+      return
+    }
     try {
-      if (navigator.share) {
-        await navigator.share({ title: post.title, url })
-        return
-      }
       await navigator.clipboard.writeText(url)
       setShareStatus('Link copiado!')
     } catch {
-      // Closing the share sheet rejects too; there is nothing to report then.
+      setShareStatus('Não foi possível copiar o link.')
     }
   }
 
