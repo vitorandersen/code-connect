@@ -1,6 +1,6 @@
-import { Button } from '../../atoms/Button'
 import { Logo } from '../../atoms/Logo'
 import { MainNav } from '../../molecules/MainNav'
+import { PublishButton } from '../../molecules/PublishButton'
 
 type SideMenuProps = {
   isAuthenticated: boolean
@@ -24,14 +24,5 @@ export function SideMenu({ isAuthenticated, onSignOut, current, className = '' }
         <MainNav isAuthenticated={isAuthenticated} onSignOut={onSignOut} current={current} />
       </div>
     </aside>
-  )
-}
-
-/** Publishing comes later: the button is there, announced as unavailable. */
-export function PublishButton({ className = '' }: { className?: string }) {
-  return (
-    <Button variant="outline" aria-disabled="true" title="Em breve" className={className}>
-      Publicar <span className="sr-only">(em breve)</span>
-    </Button>
   )
 }

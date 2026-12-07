@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../../atoms/Icon'
 import { Logo } from '../../atoms/Logo'
 import { MainNav } from '../../molecules/MainNav'
-import { PublishButton } from '../SideMenu/SideMenu'
+import { PublishButton } from '../../molecules/PublishButton'
 
 type MobileHeaderProps = {
   isAuthenticated: boolean
