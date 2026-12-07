@@ -49,7 +49,7 @@ const unfold = (f, seed) => {
     author: 'marcia',
     title: 'Dashboard de upload com componentes reutilizáveis',
     body: 'Um painel de upload de arquivos com barra de progresso, notificações e componentes isolados. Tudo em React com hooks.',
-    thumbnailUrl: '/thumbnails/2.png',
+    thumbnailUrl: '/thumbnails/2.jpg',
     code: `function useUpload(url) {
   const [progress, setProgress] = useState(0)
 
@@ -67,7 +67,7 @@ const unfold = (f, seed) => {
     author: 'gabriel_luz',
     title: 'Botões de controle em estilo neumórfico',
     body: 'Brincando com sombras em CSS para criar botões com efeito neumórfico. Atenção ao contraste para manter a acessibilidade!',
-    thumbnailUrl: '/thumbnails/3.png',
+    thumbnailUrl: '/thumbnails/3.jpg',
     code: `.button {
   border-radius: 50%;
   background: #2d3a45;
@@ -85,7 +85,7 @@ const unfold = (f, seed) => {
     author: 'marcela.lins',
     title: 'App de agendamento para barbearia',
     body: 'Protótipo de um app mobile para agendar horários, com calendário, lista de serviços e confirmação. Feito com React Native.',
-    thumbnailUrl: '/thumbnails/4.png',
+    thumbnailUrl: '/thumbnails/4.jpg',
     code: `const slots = (start, end, minutes) => {
   const result = []
   for (let t = start; t < end; t += minutes * 60_000) {
@@ -104,7 +104,7 @@ export default function Schedule({ day }) {
     author: 'ana',
     title: 'Controles de áudio com sliders customizados',
     body: 'Sliders de volume e equalizador estilizados com CSS, mantendo o input range nativo para funcionar com teclado e leitores de tela.',
-    thumbnailUrl: '/thumbnails/5.png',
+    thumbnailUrl: '/thumbnails/5.jpg',
     code: `<label for="volume">Volume</label>
 <input id="volume" type="range" min="0" max="100" value="60" />
 
@@ -119,7 +119,7 @@ export default function Schedule({ day }) {
     author: 'julio',
     title: 'Kit de componentes para painéis administrativos',
     body: 'Uma coleção de toggles, sliders e calendários para montar dashboards rapidamente. Todos com estados de foco visíveis.',
-    thumbnailUrl: '/thumbnails/6.png',
+    thumbnailUrl: '/thumbnails/6.jpg',
     code: `export function Toggle({ checked, onChange, label }) {
   return (
     <button
