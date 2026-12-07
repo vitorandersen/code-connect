@@ -10,6 +10,12 @@ import type { JwtPayload } from './jwt-payload.js';
 
 export type AuthenticatedRequest = Request & { user: JwtPayload };
 
+/** The token of an `Authorization: Bearer <jwt>` header, if there is one. */
+export function bearerToken(request: Request): string | undefined {
+  const [type, token] = request.headers.authorization?.split(' ') ?? [];
+  return type === 'Bearer' ? token : undefined;
+}
+
 /** Lets a request through only with a valid `Authorization: Bearer <jwt>`. */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -17,7 +23,7 @@ export class AuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const token = this.extractTokenFromHeader(request);
+    const token = bearerToken(request);
     if (!token) {
       throw new UnauthorizedException();
     }
@@ -28,10 +34,5 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     return true;
-  }
-
-  private extractTokenFromHeader(request: Request): string | undefined {
-    const [type, token] = request.headers.authorization?.split(' ') ?? [];
-    return type === 'Bearer' ? token : undefined;
   }
 }
