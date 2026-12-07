@@ -60,6 +60,18 @@ const textPairs = [
   { use: 'typed text in inputs', fg: hex('on-field'), bg: hex('field'), min: 4.5 },
   { use: 'input placeholder', fg: hex('field-placeholder'), bg: hex('field'), min: 4.5 },
   { use: 'error messages (text-red-400)', fg: TAILWIND_RED_400, bg: surface, min: 4.5 },
+  { use: 'error messages on the page (text-red-400)', fg: TAILWIND_RED_400, bg: hex('page'), min: 4.5 },
+  // Feed and post pages
+  { use: 'post card text and search box (text-subtle)', fg: hex('subtle'), bg: surface, min: 4.5 },
+  { use: 'post stats and author handle (text-muted)', fg: hex('muted'), bg: surface, min: 4.5 },
+  { use: '"Limpar tudo", inactive tab, "Código:" (text-muted)', fg: hex('muted'), bg: hex('page'), min: 4.5 },
+  { use: 'active tab, "Carregar mais", share status (text-primary)', fg: hex('primary'), bg: hex('page'), min: 4.5 },
+  { use: 'search-term chips (text-on-chip)', fg: hex('on-chip'), bg: hex('chip'), min: 4.5 },
+  { use: 'comments panel text (text-on-frame)', fg: hex('on-frame'), bg: hex('frame'), min: 4.5 },
+  { use: 'comment box text (text-on-chip)', fg: hex('on-chip'), bg: hex('chip'), min: 4.5 },
+  { use: '"Comentar" button (text-foreground on bg-surface)', fg: hex('foreground'), bg: surface, min: 4.5 },
+  { use: 'menu items and sidebar text (text-foreground)', fg: hex('foreground'), bg: surface, min: 4.5 },
+  { use: 'thumbnail placeholder caption (text-subtle)', fg: hex('subtle'), bg: surface, min: 4.5 },
 ]
 
 // 1.4.11 Non-text Contrast: 3:1 for UI component boundaries, states and focus indicators.
@@ -70,6 +82,10 @@ const nonTextPairs = [
   // Outlines are drawn outside the element, so they sit on the card surface.
   { use: 'focus outline (outline-primary)', fg: hex('primary'), bg: surface, min: 3 },
   { use: 'invalid-field outline (outline-red-400)', fg: TAILWIND_RED_400, bg: surface, min: 3 },
+  { use: 'focus outline on the page (outline-primary)', fg: hex('primary'), bg: hex('page'), min: 3 },
+  { use: '"Publicar" border (border-primary)', fg: hex('primary'), bg: surface, min: 3 },
+  { use: 'focus outline in the comments panel (outline-on-frame)', fg: hex('on-frame'), bg: hex('frame'), min: 3 },
+  { use: 'comment box border (border-on-frame)', fg: hex('on-frame'), bg: hex('frame'), min: 3 },
 ]
 
 describe.each([

@@ -2,22 +2,15 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
 import { hashPassword } from '../common/password.js';
+import {
+  postgresErrorCode,
+  UNIQUE_VIOLATION,
+  UUID_PATTERN,
+} from '../common/postgres-error.js';
 import type { Database } from '../database/database.js';
 import { users } from '../database/schema.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import type { User } from './user.entity.js';
-
-const UNIQUE_VIOLATION = '23505';
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Postgres error code of `error`, or of the driver error Drizzle wrapped. */
-function postgresErrorCode(error: unknown): string | undefined {
-  for (let e = error; e instanceof Error; e = e.cause) {
-    if ('code' in e && typeof e.code === 'string') return e.code;
-  }
-  return undefined;
-}
 
 @Injectable()
 export class UsersService {

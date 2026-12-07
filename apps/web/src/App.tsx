@@ -1,18 +1,10 @@
 import { useEffect, useState } from 'react'
-import { getToken } from './api/tokenStorage'
-import { HomePage } from './components/pages/HomePage'
+import { isAuthenticated } from './api/tokenStorage'
+import { FeedPage } from './components/pages/FeedPage'
 import { LoginPage } from './components/pages/LoginPage'
+import { PostPage } from './components/pages/PostPage'
 import { SignupPage } from './components/pages/SignupPage'
-
-const AUTH_ROUTES = ['#/login', '#/cadastro']
-
-// Signed-out users only see the auth pages; signed-in users skip them.
-function resolveRoute(hash: string): string {
-  const signedIn = getToken() !== null
-  if (signedIn && AUTH_ROUTES.includes(hash)) return '#/'
-  if (!signedIn && !AUTH_ROUTES.includes(hash)) return '#/login'
-  return hash
-}
+import { parseRoute } from './routes'
 
 // No router dependency yet: a minimal hash-based switch between the pages.
 function App() {
@@ -24,15 +16,27 @@ function App() {
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
 
-  const route = resolveRoute(hash)
+  const route = parseRoute(hash)
+  // Logged-in users skip the auth pages; unknown addresses go to the feed.
+  const redirect =
+    route.name === 'not-found' || ((route.name === 'login' || route.name === 'signup') && isAuthenticated())
+      ? '#/'
+      : null
 
   useEffect(() => {
-    if (route !== hash) window.location.replace(route)
-  }, [route, hash])
+    if (redirect) window.location.replace(redirect)
+  }, [redirect])
 
-  if (route === '#/cadastro') return <SignupPage />
-  if (route === '#/login') return <LoginPage />
-  return <HomePage />
+  // Each page starts at the top, like a normal page load.
+  useEffect(() => {
+    window.scrollTo?.(0, 0)
+  }, [hash])
+
+  if (redirect) return null
+  if (route.name === 'signup') return <SignupPage />
+  if (route.name === 'login') return <LoginPage />
+  if (route.name === 'post') return <PostPage key={route.id} id={route.id} />
+  return <FeedPage />
 }
 
 export default App

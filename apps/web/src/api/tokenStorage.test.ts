@@ -1,4 +1,4 @@
-import { clearToken, getToken, setToken } from './tokenStorage'
+import { clearToken, getToken, isAuthenticated, setToken } from './tokenStorage'
 
 describe('tokenStorage', () => {
   beforeEach(() => {
@@ -26,5 +26,11 @@ describe('tokenStorage', () => {
     expect(getToken()).toBe('new')
     clearToken()
     expect(getToken()).toBeNull()
+  })
+
+  it('reports whether a token is stored', () => {
+    expect(isAuthenticated()).toBe(false)
+    setToken('jwt', false)
+    expect(isAuthenticated()).toBe(true)
   })
 })

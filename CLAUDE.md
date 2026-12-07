@@ -45,11 +45,15 @@ docker compose up -d       # start Postgres (localhost:5432, user/password/db: c
 pnpm api db:migrate        # apply the SQL migrations in apps/api/drizzle/
 pnpm api db:generate       # after changing src/database/schema.ts: write a new migration, commit it
 pnpm api db:studio         # browse the data
+pnpm api db:seed           # demo users, posts, likes and comments (idempotent)
 ```
 
 - `DATABASE_URL` sets the connection; outside production it defaults to the Compose database (`src/database/database.config.ts`).
 - Columns are camelCase in TypeScript and snake_case in Postgres (`casing: 'snake_case'`).
 - Never edit an applied migration; generate a new one.
+- The seed (`src/database/seed.ts`) logs in as `julio@codeconnect.dev` (or marcia, gabriel_luz, marcela.lins, ana) with password `codeconnect123`. Six seeded posts use the images in `apps/web/public/thumbnails/`; the rest have `thumbnailUrl: null` and show the web placeholder.
+- Post search is Postgres full-text search: `posts.search_vector` is a generated `tsvector` (Portuguese-stemmed title/body plus unstemmed text and code), and `GET /posts?q=` ANDs each word as a prefix.
+- Public routes that personalize their answer (e.g. `likedByMe`) use `OptionalAuthGuard` + `@OptionalUser()`: a missing or invalid token means anonymous, never 401.
 - Tests don't need Docker: `createTestDatabase()` (`src/database/testing.ts`) gives each test an in-memory PGlite with the migrations applied. E2e tests swap it in with `.overrideProvider(getDrizzleToken())`.
 
 ## Frontend (`apps/web`)
@@ -71,7 +75,7 @@ A component may only import from its own level or lower levels, never higher. On
 `src/api/` holds the HTTP layer (not a component level):
 
 - `http.ts`: an axios instance, `baseURL` = `VITE_API_URL` or `/api`. It sends the JWT as `Authorization: Bearer`, and on a 401 (except `POST /sessions`) it clears the token and goes to `#/login`.
-- `auth.ts`: one function per endpoint.
+- `auth.ts`, `posts.ts`: one function per endpoint.
 - `tokenStorage.ts`: localStorage with "Lembrar-me", sessionStorage without.
 - `errors.ts`: `getErrorMessage` turns an error into a Portuguese message.
 
@@ -83,15 +87,16 @@ Request/response types come from the API's Swagger spec, not hand-written DTO co
 - After changing an API DTO, run `pnpm dev:api`, then `pnpm web api:types`.
 - That script runs openapi-typescript through `pnpm dlx` with TypeScript 5, because openapi-typescript needs the TS 5 compiler API.
 
-Routing is a hash switch in `App.tsx`: `#/login`, `#/cadastro`, and `#/` (home, needs a token).
+Routing is a hash switch in `App.tsx` over `parseRoute` (`src/routes.ts`): `#/` (feed) and `#/posts/:id` are public; `#/login` and `#/cadastro` send a logged-in user to `#/`; anything else goes to `#/`. Visitors can read everything; liking and commenting need a login, and the menu shows "Login" instead of "Sair".
 
 ### Styling
 
 Use Tailwind CSS utility classes for all styling (Tailwind v4 via the `@tailwindcss/vite` plugin). Don't add new `.css` files or CSS modules for component styles. The only stylesheet is `src/index.css`, which holds the Tailwind theme (`@theme`) and base `body` styles. The design source of truth is the CodeConnect Figma file.
 
 - **Colors:** never write hex/rgb values or arbitrary colors (`text-[#e1e1e1]`) in classes. `src/index.css` defines two layers:
-  - the **palette**, named after the Figma color styles: `grafite`, `cinza-escuro`, `cinza-medio`, `offwhite`, `verde-destaque`, `verde-petroleo`;
-  - **semantic tokens** that point at the palette with `var(...)`: `page`, `surface`, `foreground`, `muted`, `divider`, `decoration`, `primary`, `on-primary`, `field`, `on-field`, `field-placeholder`.
+  - the **palette**, named after the Figma color styles: `grafite`, `cinza-escuro`, `cinza-medio`, `cinza-claro`, `offwhite`, `verde-destaque`, `verde-petroleo`;
+  - **semantic tokens** that point at the palette with `var(...)`: `page`, `surface`, `foreground`, `muted`, `divider`, `decoration`, `primary`, `on-primary`, `field`, `on-field`, `field-placeholder`, `subtle`, `frame`, `on-frame`, `chip`, `on-chip`.
+  - On the gray `frame` panel (comments) the green focus ring is too faint: use `outline-on-frame` there.
 
   Components use only the semantic tokens (`bg-surface`, `text-foreground`, not `text-offwhite` or `text-white`). A new color goes into the palette first, then gets a semantic token. Express transparency with opacity modifiers (`hover:bg-primary/85`, `text-decoration/30`) instead of new hex values.
 - **Font sizes:** use Tailwind's default type scale (`text-xs` … `text-3xl`), never arbitrary sizes (`text-[15px]`). Map each Figma size to the nearest token: 12.5→`text-xs`, 15→`text-sm`, 18→`text-lg`, 22→`text-xl`, 31→`text-3xl`. When a size is exactly between two tokens, keep the one already used for that role.
