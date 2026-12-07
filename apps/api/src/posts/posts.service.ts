@@ -16,7 +16,10 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm';
-import { postgresErrorCode } from '../common/postgres-error.js';
+import {
+  postgresConstraint,
+  postgresErrorCode,
+} from '../common/postgres-error.js';
 import type { Database } from '../database/database.js';
 import { comments, postLikes, posts, users } from '../database/schema.js';
 import { AuthorDto } from './dto/author.dto.js';
@@ -310,9 +313,13 @@ function toComment(row: CommentRow, replies: CommentRow[]): CommentDto {
   return dto;
 }
 
-/** The token can outlive its user; a write by a removed user is a 401. */
+/**
+ * Maps a foreign-key failure on a write: the token can outlive its user (401),
+ * and the post or parent can be deleted after it was checked (404).
+ */
 function unknownUserOr(error: unknown): unknown {
-  return postgresErrorCode(error) === FOREIGN_KEY_VIOLATION
+  if (postgresErrorCode(error) !== FOREIGN_KEY_VIOLATION) return error;
+  return postgresConstraint(error)?.endsWith('_users_id_fk')
     ? new UnauthorizedException()
-    : error;
+    : new NotFoundException('Post or comment not found');
 }

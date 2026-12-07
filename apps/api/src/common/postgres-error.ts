@@ -10,3 +10,12 @@ export function postgresErrorCode(error: unknown): string | undefined {
   }
   return undefined;
 }
+
+/** Name of the constraint a Postgres error is about, e.g. a foreign key. */
+export function postgresConstraint(error: unknown): string | undefined {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if ('constraint' in e && typeof e.constraint === 'string')
+      return e.constraint;
+  }
+  return undefined;
+}
